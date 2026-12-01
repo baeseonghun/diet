@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>웨딩 체중 기록</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="웨딩 체중 기록">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f8fafa">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f8fafa;--card:#fff;--line:#e6eded;--ink:#142424;--dim:#5d7171;--teal:#0f8a80;--orange:#e8741c;--purple:#7c3aed;--pink:#e5487a;--shade:#e9eff4;--tint:#e3f4f2;--err:#c2410c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+.num{font-family:"Space Grotesk","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1100px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:clamp(30px,6vw,40px);line-height:1.05;margin:0;font-weight:800}
+.sub{color:var(--dim);font-size:14px}
+.dday{text-align:right}.dday b{font-size:28px;color:var(--purple);display:block;line-height:1.1}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:700px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.full{grid-column:1/-1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 1px 2px rgba(20,36,36,.03),0 6px 20px rgba(20,36,36,.04)}
+.em{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;font-style:normal;margin-right:6px}
+.card h2{font-size:16px;margin:0 0 12px;font-weight:700}
+label{font-size:14px;color:var(--dim);display:block;margin-bottom:4px}
+input[type=date],input[type=number]{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px;padding:0 12px}
+input:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
+.unit{position:relative}.unit span{position:absolute;right:12px;top:12px;color:var(--dim)}
+.tg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tog{height:52px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--dim);font-weight:700;font-size:16px}
+.tog[aria-pressed=true].w{background:var(--teal);border-color:var(--teal);color:#fff}
+.tog[aria-pressed=true].m{background:var(--orange);border-color:var(--orange);color:#fff}
+.acts{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+.btn{height:50px;border-radius:14px;border:0;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px}
+.btn.ghost{background:transparent;color:var(--dim);border:1px solid var(--line)}
+.btn.arm{background:var(--err);color:#fff;border-color:var(--err)}
+.msg{min-height:24px;margin-top:10px;font-size:14px}.msg.err{color:var(--err)}.msg.ok{color:var(--teal)}
+.sum{background:linear-gradient(160deg,#eaf7f4,#ffffff 70%);border-color:#d3ebe6}
+.sum .k{font-size:13px;color:var(--dim)}
+.sum .big{font-size:clamp(48px,10vw,64px);font-weight:700;line-height:1;color:#0d4d48}
+.sum .big small{font-size:20px;margin-left:4px;color:var(--dim)}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin-top:14px}
+.kv div{border-top:1px solid #dcebe8;padding-top:8px}
+.kv b{display:block;font-size:19px;white-space:nowrap}
+.phase{margin-top:14px;background:#f1f8f7;border:1px solid #dcebe8;border-radius:12px;padding:10px 12px;font-size:14px}
+.warn{margin-top:10px;background:#fff1e0;border-radius:12px;padding:10px 12px;font-size:14px;color:#9a4a10}
+.bmi{margin-top:14px;background:#fff;border:1px solid #dcebe8;border-radius:14px;padding:12px}
+.bmi .top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.bmi .bv{font-family:"Space Grotesk",sans-serif;font-size:26px;font-weight:700}
+.bmi .bc{font-size:13px;font-weight:700;color:#fff;border-radius:999px;padding:2px 9px}
+.bmi{container-type:inline-size}
+.bmi .top{row-gap:2px}.bmi .top .sub{flex:1 1 auto;min-width:9em}
+.bwrap{position:relative;padding-top:20px;margin-top:6px}
+.track{position:relative}
+.bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#eee}
+.bar span{height:100%}
+.mk{position:absolute;top:-4px;width:4px;height:18px;border-radius:2px;background:var(--ink);transform:translateX(-50%);box-shadow:0 0 0 2px #fff}
+.tgt{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:var(--dim);margin-top:4px}.tgt span{white-space:nowrap}
+@container (max-width:360px){.tk{display:none}.bwrap{padding-top:8px}.bl .x{display:none}.bmi .bv{font-size:22px}}
+@supports not (container-type:inline-size){@media(max-width:420px){.tk{display:none}.bwrap{padding-top:8px}}}
+.tk{position:absolute;top:0;transform:translateX(-50%);font-size:11px;color:var(--dim);white-space:nowrap}
+.tk::after{content:"";display:block;width:1px;height:6px;background:var(--dim);margin:1px 0 0 2px}.tk.r::after{margin:1px 2px 0 auto}
+.bl{position:relative;height:18px;margin-top:6px;font-size:11px;color:var(--dim);font-family:"Space Grotesk",sans-serif}.bl span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.love{display:block;margin-top:6px;font-size:13px;color:var(--pink);font-weight:500}
+.love b{font-size:15px;color:var(--pink);display:inline;font-family:"Space Grotesk","Noto Sans KR",sans-serif}
+.love small{color:var(--dim);font-weight:400}
+.fast{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:4px}
+.fs{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.fs .fe{font-size:24px;text-align:center}
+.fs b{font-size:15px}.fs p{margin:0;font-size:13.5px;color:var(--dim)}
+.fs .h{font-family:"Space Grotesk",sans-serif;font-size:13px;color:var(--dim);white-space:nowrap;text-align:right}
+.flv{display:flex;gap:2px;margin-top:4px}.flv i{width:16px;height:5px;border-radius:3px;background:var(--line)}.flv i.on{background:linear-gradient(90deg,#f5a524,#e8452c)}
+.fs.cur{border-color:var(--orange);background:#fff7ee;box-shadow:0 0 0 2px #ffd9b3}
+.ftimer{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
+.ftimer>div{flex:1 1 200px}
+input[type=datetime-local]{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:0 12px}
+.fnow{font-size:15px;margin-bottom:10px;padding:10px 12px;border-radius:12px;background:#fff7ee;color:#8a4a12}
+.fnow b{font-family:"Space Grotesk",sans-serif;font-size:20px}
+.ftrack{position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,#dfe7ea 0 16.6%,#ffe2b8 16.6% 50%,#ffc48a 50% 66.6%,#ff9a5c 66.6% 100%);margin:6px 0 2px}
+.ftrack i{position:absolute;top:-4px;width:4px;height:20px;border-radius:2px;background:var(--ink);transform:translateX(-50%);box-shadow:0 0 0 2px #fff}
+.fl2{position:relative;height:16px;font-size:11px;color:var(--dim)}.fl2 span{position:absolute;transform:translateX(-50%)}
+.chead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.chead .t{font-size:18px;font-weight:700}.chead .s{font-size:14px;color:var(--dim)}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--dim);padding:0 14px;height:40px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.fig{position:relative;height:300px}@media(max-width:600px){.fig{height:250px}}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--dim);margin-top:8px}
+.lg i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+svg text{font-family:"Space Grotesk","Noto Sans KR",sans-serif;font-size:12px;fill:var(--dim)}
+.gl{stroke:var(--line);stroke-width:1}
+.c-tg{stroke:var(--orange);stroke-width:2;stroke-dasharray:6 5;fill:none}
+.c-ch{stroke:var(--orange);stroke-width:1.2;stroke-dasharray:3 4;fill:none;opacity:.85}
+.c-avg{stroke:var(--teal);stroke-width:3.5;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.c-dot{fill:var(--teal);opacity:.45}
+.c-shade{fill:var(--shade)}
+.c-wed{stroke:var(--purple);stroke-width:1.5;stroke-dasharray:4 4}
+.t-wed{fill:var(--purple)!important;font-weight:700}
+.c-gap{stroke:var(--ink);stroke-width:1.5}
+.t-gap{font-weight:700;font-size:13px!important}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.chip b{font-family:"Space Grotesk",sans-serif}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal .h{text-align:center;font-size:12px;color:var(--dim)}
+.day{position:relative;aspect-ratio:1/1.05;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;line-height:1.15}
+.day .dn{font-size:11px;color:var(--dim);position:absolute;top:3px;left:5px}
+.day .kg{font-family:"Space Grotesk",sans-serif;font-size:12px;margin-top:8px}
+.day.wt{background:var(--tint)}
+.day.wk{background:var(--teal);border-color:var(--teal);color:#fff}.day.wk .dn{color:#ffffffcc}
+.day .ck{width:14px;height:14px;margin-top:6px}
+.day .md{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.day.today{outline:2px solid var(--ink);outline-offset:-1px}
+.day.fut{opacity:.35}.day.sel{box-shadow:0 0 0 3px var(--orange)}
+.list{list-style:none;margin:0;padding:0}
+.list li button{width:100%;display:grid;grid-template-columns:76px 64px minmax(0,1fr) 60px;gap:8px;align-items:center;padding:10px 4px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;font-size:15px;min-height:48px}
+.list li:first-child button{border-top:0}
+.list .d{font-size:14px}.list .d small{color:var(--dim)}
+.list .w{font-family:"Space Grotesk",sans-serif;font-weight:700;text-align:right}
+.list .df{font-family:"Space Grotesk",sans-serif;text-align:right;font-size:14px}
+.pl{font-size:12px;padding:2px 7px;border-radius:999px;color:#fff;margin-right:4px;white-space:nowrap}
+.pl.w{background:var(--teal)}.pl.m{background:var(--orange)}
+.up{color:var(--orange)}.dn2{color:var(--teal)}
+.empty{color:var(--dim);font-size:14px;padding:18px 4px;text-align:center}
+.bk{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bk .btn{flex:1 1 140px;font-size:15px}
+.foot{color:var(--dim);font-size:13px;margin-top:6px}
+.credit{margin-top:28px;padding:20px 0 4px;border-top:1px solid var(--line);text-align:center;font-size:14px;color:var(--dim);display:grid;gap:4px}
+.credit b{color:var(--ink)}.credit a{color:var(--teal);text-decoration:none;word-break:break-all}.credit a:hover{text-decoration:underline}
+.credit .cr{font-size:12.5px;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>다이어트</h1><div class="sub"><i class="em">📏</i>키 179cm · <i class="em">🏁</i>2026-11-30 시작 · 시작 95kg</div></div>
+  <div class="dday"><span class="sub"><i class="em">💍</i>결혼식</span><b class="num" id="dday">D-</b><span class="sub" id="dcount"></span><span class="love" id="love"></span></div>
+</header>
+<div class="grid">
+  <section class="card" id="inputCard">
+    <h2><i class="em">📝</i>오늘 기록</h2>
+    <div class="row">
+      <div><label for="date"><i class="em">📅</i>날짜</label><input type="date" id="date"></div>
+      <div class="unit"><label for="kg"><i class="em">⚖️</i>체중</label><input type="number" id="kg" inputmode="decimal" step="0.1" min="40" max="200" placeholder="예: 94.2"><span style="top:40px">kg</span></div>
+    </div>
+    <div class="tg">
+      <button class="tog w" id="tWork" aria-pressed="false">🏃 운동</button>
+      <button class="tog m" id="tMeal" aria-pressed="false">🍽️ 외식</button>
+    </div>
+    <div class="acts"><button class="btn" id="save">저장</button><button class="btn ghost" id="del">삭제</button></div>
+    <div class="msg" id="msg" role="status"></div>
+  </section>
+  <section class="card sum" id="sum"></section>
+  <section class="card full">
+    <div class="chead"><div><div class="sub" style="margin-bottom:2px"><i class="em">📈</i>변화 추이</div><div class="t" id="cTitle"></div><div class="s" id="cSub"></div></div>
+      <div class="seg" role="group" aria-label="그래프 기간"><button id="vAll" aria-pressed="true">전체</button><button id="v8" aria-pressed="false">최근 8주</button></div></div>
+    <div class="fig"><svg id="chart" role="img" aria-label="체중 변화 추이 그래프"></svg></div>
+    <div class="lg"><span><i style="border-color:var(--teal)"></i>7일 평균</span><span><i style="border-color:var(--orange);border-top-style:dashed"></i>목표</span><span><i style="border-color:var(--orange);border-top-style:dotted;border-top-width:2px"></i>도전 75kg</span><span><i style="border-color:var(--purple);border-top-style:dashed"></i>결혼식</span></div>
+  </section>
+  <section class="card"><h2><i class="em">🗓️</i>운동·외식 체크</h2><div class="chips" id="chips"></div><div class="cal" id="cal"></div></section>
+  <section class="card"><h2><i class="em">📋</i>최근 기록</h2><ul class="list" id="list"></ul></section>
+  <section class="card full" id="fastCard"><h2><i class="em">⏱️</i>공복 시간과 지방 연소</h2>
+    <div class="ftimer"><div><label for="lastMeal"><i class="em">🍴</i>마지막 식사 시각</label><input type="datetime-local" id="lastMeal"></div><button class="btn" id="ateNow" style="flex:0 0 auto;padding:0 18px">방금 먹었어요</button></div>
+    <div id="fastNow"></div>
+    <div class="ftrack" id="ftrack"><i id="fmark" hidden></i></div>
+    <div class="fl2"><span style="left:0;transform:none">0h</span><span style="left:16.6%">4h</span><span style="left:50%">12h</span><span style="left:66.6%">16h</span><span style="right:0;transform:none">24h</span></div>
+    <div class="fast" id="fast"></div>
+    <p class="foot">시간대는 일반적인 경향이에요. 마지막 식사의 탄수화물 양, 활동량, 근육량에 따라 사람마다 몇 시간씩 달라요. 지방 연소는 스위치처럼 켜지는 게 아니라 서서히 늘어나요. 감량은 결국 하루 총 섭취량(1,700~1,800kcal)이 좌우하니, 저녁 후 다음 날 아침까지 12~14시간 정도면 충분해요. 하루 넘게 굶는 건 근손실과 폭식 위험이 있어 이 계획에선 권하지 않아요.</p>
+  </section>
+  <section class="card full"><h2><i class="em">💾</i>백업</h2>
+    <div class="sub" id="bkInfo"></div>
+    <div class="bk"><button class="btn" id="exp">📤 백업 파일 저장</button><button class="btn ghost" id="cp">📋 백업 내용 복사</button><button class="btn ghost" id="imp">📥 백업 불러오기</button></div>
+    <input type="file" id="file" accept=".json,application/json,text/plain" hidden>
+    <div class="msg" id="bkMsg" role="status"></div>
+    <p class="foot">기록은 이 기기의 이 앱 안에만 저장돼요. 앱을 지우거나 사파리 데이터를 지우면 함께 사라지니, 가끔 백업 파일을 저장해 두세요.</p>
+  </section>
+</div>
+<footer class="credit">
+  <div><i class="em">👨‍💻</i>제작자 <b>배성훈</b></div>
+  <div><i class="em">🗓️</i>제작일 <b>2026년 12월 1일</b></div>
+  <div><i class="em">✉️</i>문의 <a href="mailto:baeseonghun123@gmail.com">baeseonghun123@gmail.com</a></div>
+  <div class="cr">© 2026 배성훈. All rights reserved.</div>
+</footer>
+</div>
+<script>
+{
+const $=s=>document.getElementById(s);
+const KEY='wedding-weight-records-v1', D0='2026-11-30', WED='2027-10-02', START=95, LOVE='2025-10-05', HM=1.79;
+const SEG=[['2026-11-30',95,'2027-01-31',88.7,'감량(1차)'],['2027-02-01',88.7,'2027-02-07',88.7,'설 연휴 유지'],['2027-02-08',88.7,'2027-03-28',84.5,'집중 감량'],['2027-03-29',84,'2027-05-16',84,'촬영 시즌·유지'],['2027-05-17',84,'2027-07-11',80.8,'감량(2차)'],['2027-07-12',80.8,'2027-07-18',80.8,'유지 휴식'],['2027-07-19',80.8,'2027-08-08',80,'최종 감량'],['2027-08-09',80,'2027-10-02',77,'추가 감량']];
+const dn=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+const ds=n=>new Date(n*864e5).toISOString().slice(0,10);
+const todayS=()=>{const t=new Date();return ds(Math.round(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/864e5))};
+const WD=['일','월','화','수','목','금','토'];
+const wd=s=>WD[new Date(dn(s)*864e5).getUTCDay()];
+const f1=x=>(Math.round(x*10)/10).toFixed(1);
+const sg=x=>(x>0?'+':x<0?'−':'±')+f1(Math.abs(x));
+
+function target(s){const n=dn(s);if(n<dn(D0))return null;
+  for(const[a,ka,b,kb,name] of SEG){const na=dn(a),nb=dn(b);if(n>=na&&n<=nb)return{kg:ka+(kb-ka)*(nb===na?0:(n-na)/(nb-na)),name,a,b,loss:ka!==kb}}
+  return{kg:77,name:'결혼식 이후 유지',a:WED,b:WED,loss:false}}
+function chal(n){const a=dn('2027-08-08'),b=dn(WED);return n<a||n>b?null:80+(75-80)*(n-a)/(b-a)}
+
+// ---- 저장 (이 기기 localStorage) ----
+let R={},storeOK=true;
+function clean(o){const out={};if(!o||typeof o!=='object')return out;
+  for(const k of Object.keys(o)){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;const v=o[k]||{};
+    let kg=typeof v.kg==='number'&&isFinite(v.kg)&&v.kg>=40&&v.kg<=200?Math.round(v.kg*10)/10:null;
+    const r={kg,meal:v.meal==='외식'?'외식':'',work:v.work===true};
+    if(r.kg!==null||r.meal||r.work)out[k]=r}
+  return out}
+try{R=clean(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){storeOK=false}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(R));return true}catch(e){return false}}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+const kgDates=()=>Object.keys(R).filter(k=>R[k].kg!==null).sort();
+function avg7(s){const n=dn(s);let t=0,c=0;for(let i=0;i<7;i++){const r=R[ds(n-i)];if(r&&r.kg!==null){t+=r.kg;c++}}return c?t/c:null}
+
+// ---- 입력 ----
+let work=false,meal=false,armT=null;
+const setTog=()=>{$('tWork').setAttribute('aria-pressed',work);$('tMeal').setAttribute('aria-pressed',meal)};
+function msg(t,cls){const m=$('msg');m.textContent=t;m.className='msg '+(cls||'')}
+function fill(s){const r=R[s];$('kg').value=r&&r.kg!==null?r.kg:'';work=!!(r&&r.work);meal=!!(r&&r.meal);setTog();disarm();renderCal()}
+function disarm(){clearTimeout(armT);const b=$('del');b.textContent='삭제';b.classList.remove('arm');b.dataset.arm=''}
+$('date').addEventListener('change',()=>{msg('');if($('date').value)fill($('date').value)});
+$('tWork').addEventListener('click',()=>{work=!work;setTog()});
+$('tMeal').addEventListener('click',()=>{meal=!meal;setTog()});
+$('save').addEventListener('click',()=>{
+  const d=$('date').value;if(!d)return msg('날짜를 선택해 주세요.','err');
+  const raw=$('kg').value.trim();let kg=null;
+  if(raw!==''){kg=Number(raw);if(!isFinite(kg)||kg<40||kg>200)return msg('체중은 40~200kg 사이 숫자로 입력해 주세요.','err');kg=Math.round(kg*10)/10}
+  if(kg===null&&!work&&!meal)return msg('체중을 입력하거나 운동·외식 중 하나를 켜 주세요.','err');
+  msg('저장 중…');
+  const prev=R[d];R[d]={kg,meal:meal?'외식':'',work};
+  if(!persist()){if(prev)R[d]=prev;else delete R[d];return msg('저장하지 못했어요. 이 브라우저에서 저장 공간을 쓸 수 없어요(개인정보 보호 브라우징이면 끄고 다시 시도해 주세요).','err')}
+  msg(`${d.slice(5).replace('-','/')} 기록을 저장했어요 ✓`,'ok');render()});
+$('del').addEventListener('click',()=>{
+  const d=$('date').value,b=$('del');if(!R[d])return msg('이 날짜에는 저장된 기록이 없어요.','err');
+  if(!b.dataset.arm){b.dataset.arm='1';b.textContent='한 번 더 누르면 삭제';b.classList.add('arm');armT=setTimeout(disarm,3500);return}
+  const prev=R[d];delete R[d];
+  if(!persist()){R[d]=prev;disarm();return msg('삭제하지 못했어요. 저장 공간에 접근할 수 없어요.','err')}
+  disarm();fill(d);msg('기록을 삭제했어요.','ok');render()});
+function edit(s){$('date').value=s;fill(s);msg(`${s.slice(5).replace('-','/')} 기록을 불러왔어요. 고친 뒤 저장하세요.`);$('inputCard').scrollIntoView({behavior:'smooth',block:'start'})}
+
+// ---- BMI (키 179cm 고정, 대한비만학회 기준) ----
+const BMIC=[[0,18.5,'저체중','#5b9bd5'],[18.5,23,'정상','#22a06b'],[23,25,'비만 전단계','#d9a514'],[25,30,'1단계 비만','#ef8a3c'],[30,35,'2단계 비만','#e0592b'],[35,99,'3단계 비만','#b42318']];
+const bmi=kg=>kg/(HM*HM);
+function bmiHTML(kg,date){
+  if(kg===null)return `<div class="bmi"><div class="k"><i class="em">🩺</i>BMI</div><div class="sub">체중을 기록하면 BMI가 계산돼요 (키 179cm 기준)</div></div>`;
+  const b=bmi(kg),c=BMIC.find(x=>b>=x[0]&&b<x[1]),lo=17,hi=36,pos=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+  const segs=BMIC.map(([a,z,,col])=>{const w=pos(Math.min(z,hi))-pos(Math.max(a,lo));return w>0?`<span style="width:${w}%;background:${col}"></span>`:''}).join('');
+  const toNormal=23*HM*HM;
+  return `<div class="bmi"><div class="top"><span class="k"><i class="em">🩺</i>BMI <small>(최근 체중 ${f1(kg)}kg · 키 179cm)</small></span></div>
+  <div class="top"><span class="bv">${b.toFixed(1)}</span><span class="bc" style="background:${c[3]}">${c[2]}</span><span class="sub">${b>=23?`정상(22.9)까지 ${f1(kg-22.9*HM*HM)}kg`:'정상 범위예요 👍'}</span></div>
+  <div class="bwrap"><div class="bar">${segs}</div>
+    <span class="tk" style="left:${pos(bmi(80))}%;top:0;transform:translateX(-3px);text-align:left">80kg</span><span class="tk r" style="left:${pos(bmi(77))}%;top:0;transform:translateX(calc(-100% + 3px));text-align:right">💍77kg</span>
+    <div class="track"><div class="bar">${segs}</div><span class="mk" style="left:${pos(b)}%" aria-label="현재 BMI 위치"></span></div></div>
+  <div class="bl">${[[18.5,1],[23,0],[25,0],[30,0],[35,1]].map(([v,x])=>`<span class="${x?'x':''}" style="left:${pos(v)}%">${v}</span>`).join('')}</div>
+  <div class="tgt"><span>🎯 목표 BMI</span><span>80kg <b>${bmi(80).toFixed(1)}</b></span><span>💍77kg <b>${bmi(77).toFixed(1)}</b></span><span>🔥75kg <b>${bmi(75).toFixed(1)}</b></span></div></div>`;
+}
+
+// ---- 요약 ----
+function renderSum(){
+  const t=todayS(),tg=target(t),ks=kgDates(),last=ks[ks.length-1];
+  const a=avg7(t)??(last?avg7(last):null);
+  const n=dn(WED)-dn(t);$('dday').textContent=n>0?`D-${n}`:n===0?'D-Day':`D+${-n}`;
+  const k=dn(t)-dn(D0)+1;$('dcount').textContent=k>=1?`다이어트 오늘 포함 ${k}일째`:`${dn(D0)-dn(t)}일 뒤 시작`;
+  const lv=dn(t)-dn(LOVE)+1,nx=Math.ceil((lv+1)/100)*100;
+  $('love').innerHTML=lv>=1?`<i class="em">💕</i>함께한 지 <b>${lv.toLocaleString()}</b>일 <small>· ${nx}일까지 ${nx-lv}일</small>`:'';
+  const v=x=>x===null||x===undefined?'—':f1(x);
+  let plateau='';
+  if(tg&&tg.loss){const p=avg7(ds(dn(t)-14));if(a!==null&&p!==null&&avg7(t)!==null&&a>p-0.3)plateau=`<div class="warn"><i class="em">⚠️</i>7일 평균이 2주째 그대로예요(${f1(p)} → ${f1(a)}kg). 하루 섭취량을 150~200kcal 줄여 보세요.</div>`}
+  const lastT=last?target(last):null;
+  $('sum').innerHTML=`<div class="k"><i class="em">📊</i>최근 7일 평균</div>
+  <div class="big num">${v(a)}<small>kg</small></div>
+  ${a===null?'<div class="phase">아직 체중 기록이 없어요. 아침에 화장실 다녀온 뒤 잰 체중을 입력해 보세요.</div>':''}
+  <div class="kv">
+    <div><span class="k"><i class="em">⚖️</i>최근 체중${last?` (${last.slice(5).replace('-','/')})`:''}</span><b class="num">${last?f1(R[last].kg)+'kg':'—'}${last&&lastT?` <small style="font-size:13px">${sg(R[last].kg-lastT.kg)}</small>`:''}</b></div>
+    <div><span class="k"><i class="em">🏁</i>시작 체중</span><b class="num">${START}kg</b></div>
+    <div><span class="k"><i class="em">📉</i>총 감량 (7일 평균)</span><b class="num">${a===null?'—':sg(a-START)+'kg'}</b></div>
+    <div><span class="k"><i class="em">🎯</i>80kg까지</span><b class="num">${a===null?'—':a<=80?'달성 🎉':f1(a-80)+'kg'}</b></div>
+    <div><span class="k"><i class="em">💍</i>결혼식 목표 77kg까지</span><b class="num">${a===null?'—':a<=77?'달성 🎉':f1(a-77)+'kg'}</b></div>
+    <div><span class="k"><i class="em">🔥</i>도전 75kg까지</span><b class="num">${a===null?'—':a<=75?'달성 🎉':f1(a-75)+'kg'}</b></div>
+  </div>
+  ${bmiHTML(last?R[last].kg:null,last)}
+  <div class="phase">${tg?`<i class="em">🧭</i>현재 단계 <b>${tg.name}</b> (${tg.a.slice(5).replace('-','/')}~${tg.b.slice(5).replace('-','/')}) · 오늘 목표 <b class="num">${f1(tg.kg)}kg</b>`:'2026년 11월 30일에 시작해요.'}</div>${plateau}`;
+}
+
+// ---- 그래프 ----
+let view='all';
+$('vAll').onclick=()=>{view='all';$('vAll').setAttribute('aria-pressed',true);$('v8').setAttribute('aria-pressed',false);draw()};
+$('v8').onclick=()=>{view='8w';$('v8').setAttribute('aria-pressed',true);$('vAll').setAttribute('aria-pressed',false);draw()};
+function draw(){
+  const s=$('chart'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const t=todayS(),tn=dn(t),ks=kgDates();
+  const tg=target(t),a=avg7(t)??(ks.length?avg7(ks[ks.length-1]):null);
+  if(tg&&a!==null){const d=a-tg.kg;$('cTitle').textContent=d>0.05?`목표까지 ${f1(d)}kg 더 빼야 해요`:d<-0.05?`목표보다 ${f1(-d)}kg 앞서 있어요`:'목표와 딱 맞아요';$('cSub').textContent=`오늘 목표 ${f1(tg.kg)}kg · 실제 7일 평균 ${f1(a)}kg`}
+  else{$('cTitle').textContent='변화 추이';$('cSub').textContent=tg?`오늘 목표 ${f1(tg.kg)}kg · 체중을 기록하면 7일 평균 선이 그려져요`:'기록을 시작하면 그래프가 그려져요'}
+  let x0,x1;if(view==='all'){x0=dn(D0)-3;x1=dn(WED)+6}else{x0=tn-49;x1=tn+7}
+  let y0=74,y1=96;for(const k of ks){const v=R[k].kg;if(dn(k)>=x0&&dn(k)<=x1){y0=Math.min(y0,Math.floor(v-1));y1=Math.max(y1,Math.ceil(v+1))}}
+  const nar=W<520,L=nar?30:36,Rr=nar?34:44,T=22,B=26;
+  const X=n=>L+(n-x0)/(x1-x0)*(W-L-Rr),Y=v=>T+(y1-v)/(y1-y0)*(H-T-B);
+  let g='';
+  const sh0=Math.max(x0,dn('2027-03-01')),sh1=Math.min(x1,dn('2027-05-01'));
+  if(sh1>sh0){g+=`<rect class="c-shade" x="${X(sh0)}" y="${T}" width="${X(sh1)-X(sh0)}" height="${H-T-B}"/>`;const sw=X(sh1)-X(sh0);if(sw>14)g+=`<text x="${(X(sh0)+X(sh1))/2}" y="${T-8}" text-anchor="middle">${sw>70?'촬영 3~4월':'촬영'}</text>`}
+  const step=(y1-y0)>16&&nar?4:2;
+  for(let v=Math.ceil(y0/step)*step;v<=y1;v+=step)g+=`<line class="gl" x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  // 월 라벨 (각 달 가운데)
+  let d=new Date(x0*864e5);d=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1));let lastX=-99;
+  while(d.getTime()/864e5<=x1){const m0=d.getTime()/864e5,nd=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)),m1=nd.getTime()/864e5;
+    const a0=Math.max(m0,x0),a1=Math.min(m1,x1);if(a1-a0>=4){const cx=X((a0+a1)/2);if(cx-lastX>(nar?24:30)){g+=`<text x="${cx}" y="${H-6}" text-anchor="middle">${d.getUTCMonth()+1}월</text>`;lastX=cx}}
+    d=nd}
+  // 목표선, 도전선
+  let p='';for(let n=Math.max(x0,dn(D0));n<=Math.min(x1,dn(WED));n++){const v=target(ds(n)).kg;p+=(p?'L':'M')+X(n).toFixed(1)+','+Y(v).toFixed(1)}
+  if(p)g+=`<path class="c-tg" d="${p}"/>`;
+  p='';for(let n=Math.max(x0,dn('2027-08-08'));n<=Math.min(x1,dn(WED));n++){p+=(p?'L':'M')+X(n).toFixed(1)+','+Y(chal(n)).toFixed(1)}
+  if(p)g+=`<path class="c-ch" d="${p}"/>`;
+  if(dn(WED)>=x0&&dn(WED)<=x1){const wx=X(dn(WED));g+=`<line class="c-wed" x1="${wx}" x2="${wx}" y1="${T-6}" y2="${H-B}"/><text class="t-wed" x="${wx-4}" y="${T-8}" text-anchor="end">결혼식</text>`;
+    if(p)g+=`<text x="${wx+4}" y="${Y(75)+4}" style="fill:var(--orange)">75</text><text x="${wx+4}" y="${Y(77)+4}" style="fill:var(--orange)">77</text>`}
+  // 매일 체중 점
+  for(const k of ks){const n=dn(k);if(n<x0||n>x1)continue;g+=`<circle class="c-dot" cx="${X(n)}" cy="${Y(R[k].kg)}" r="${nar?2.2:2.8}"/>`}
+  // 7일 평균 선
+  if(ks.length){p='';let on=false;const e=Math.min(x1,Math.max(tn,dn(ks[ks.length-1])));
+    for(let n=Math.max(x0,dn(ks[0]));n<=e;n++){const v=avg7(ds(n));if(v===null){on=false;continue}p+=(on?'L':'M')+X(n).toFixed(1)+','+Y(v).toFixed(1);on=true}
+    g+=`<path class="c-avg" d="${p}"/>`;
+    const lk=ks[ks.length-1],ln=dn(lk),la=avg7(lk),lt=target(lk);
+    if(lt&&ln>=x0&&ln<=x1){const gx=X(ln),df=la-lt.kg;
+      g+=`<line class="c-gap" x1="${gx}" x2="${gx}" y1="${Y(la)}" y2="${Y(lt.kg)}"/><circle cx="${gx}" cy="${Y(la)}" r="5" style="fill:var(--teal);stroke:var(--card);stroke-width:2"/>`;
+      const right=gx<W-90;g+=`<text class="t-gap" x="${gx+(right?8:-8)}" y="${(Y(la)+Y(lt.kg))/2+4}" text-anchor="${right?'start':'end'}" style="fill:${df>0?'var(--orange)':'var(--teal)'}">${sg(df)}kg</text>`}}
+  s.innerHTML=g;
+}
+const ro=new ResizeObserver(()=>draw());ro.observe($('chart'));
+
+// ---- 달력 ----
+function renderCal(){
+  const t=todayS(),tn=dn(t),w=(new Date(tn*864e5).getUTCDay()+6)%7,mon=tn-w,st=mon-21,sel=$('date').value;
+  let wk=0,wm=0,fk=0,fm=0;
+  let h=['월','화','수','목','금','토','일'].map(x=>`<div class="h">${x}</div>`).join('');
+  for(let n=st;n<st+28;n++){const s=ds(n),r=R[s];
+    if(r){if(r.work){fk++;if(n>=mon)wk++}if(r.meal){fm++;if(n>=mon)wm++}}
+    const cls=['day',r&&r.work?'wk':r&&r.kg!==null?'wt':'',n===tn?'today':'',n>tn?'fut':'',s===sel?'sel':''].join(' ');
+    const dlabel=+s.slice(8)===1||n===st?`${+s.slice(5,7)}/${+s.slice(8)}`:+s.slice(8);
+    h+=`<button class="${cls}" data-d="${s}" aria-label="${s} 기록 보기"${n>tn?' disabled':''}><span class="dn">${dlabel}</span>${r&&r.work?'<svg class="ck" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}${r&&r.kg!==null?`<span class="kg" style="${r.work?'margin-top:0':''}">${f1(r.kg)}</span>`:''}${r&&r.meal?'<span class="md"></span>':''}</button>`}
+  $('cal').innerHTML=h;
+  $('chips').innerHTML=`<span class="chip">🏃 이번 주 운동 <b>${wk}</b>회</span><span class="chip">🍽️ 이번 주 외식 <b>${wm}/2</b></span><span class="chip">💪 4주 운동 <b>${fk}</b>일</span><span class="chip">🍴 4주 외식 <b>${fm}</b>일</span>`;
+}
+$('cal').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)edit(b.dataset.d)});
+
+// ---- 최근 기록 ----
+function renderList(){
+  const ks=Object.keys(R).sort().reverse().slice(0,14);
+  $('list').innerHTML=ks.length?ks.map(k=>{const r=R[k],tg=target(k),df=r.kg!==null&&tg?r.kg-tg.kg:null;
+    return `<li><button data-d="${k}"><span class="d">${+k.slice(5,7)}/${+k.slice(8)} <small>${wd(k)}</small></span><span class="w">${r.kg!==null?f1(r.kg):'—'}</span><span>${r.work?'<span class="pl w">🏃 운동</span>':''}${r.meal?'<span class="pl m">🍽️ 외식</span>':''}</span><span class="df ${df>0?'up':'dn2'}">${df===null?'':sg(df)}</span></button></li>`}).join('')
+  :'<li class="empty">아직 기록이 없어요.<br>매일 아침 체중과 운동·외식 여부를 남겨 보세요.</li>';
+}
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)edit(b.dataset.d)});
+
+// ---- 백업 ----
+const bk=(t,c)=>{$('bkMsg').textContent=t;$('bkMsg').className='msg '+(c||'')};
+const payload=()=>JSON.stringify({app:'wedding-weight',version:1,exported:new Date().toISOString(),records:R},null,1);
+$('exp').addEventListener('click',async()=>{
+  const name=`다이어트-백업-${todayS()}.json`,blob=new Blob([payload()],{type:'application/json'});
+  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return bk('백업 파일을 내보냈어요. "파일에 저장"을 고르면 iCloud Drive에 보관돼요.','ok')}}catch(e){if(e&&e.name==='AbortError')return bk('')}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);bk('백업 파일을 저장했어요.','ok')});
+$('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(payload());bk('백업 내용을 복사했어요. 메모 앱 등에 붙여 넣어 보관하세요.','ok')}catch(e){bk('복사하지 못했어요. "백업 파일 저장"을 이용해 주세요.','err')}});
+$('imp').addEventListener('click',()=>$('file').click());
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const j=JSON.parse(await f.text()),got=clean(j.records||j),n=Object.keys(got).length;if(!n)return bk('이 파일에서 기록을 찾지 못했어요.','err');
+    const prev=R;R={...R,...got};if(!persist()){R=prev;return bk('불러온 기록을 저장하지 못했어요. 저장 공간에 접근할 수 없어요.','err')}
+    render();fill($('date').value);bk(`기록 ${n}개를 불러왔어요. 같은 날짜는 백업 내용으로 바뀌었어요.`,'ok')}
+  catch(err){bk('백업 파일을 읽지 못했어요. 이 앱에서 저장한 .json 파일인지 확인해 주세요.','err')}});
+
+// ---- 공복 타이머 ----
+const FKEY='wedding-weight-lastmeal';
+const FST=[[0,4,'🍽️','소화·흡수','음식에서 온 포도당을 쓰고 남는 건 저장해요. 인슐린이 높아 지방 연소는 거의 없어요.',1],
+  [4,12,'🔄','초기 공복','간에 저장된 글리코겐으로 혈당을 유지해요. 지방 사용 비중이 조금씩 늘어요.',2],
+  [12,16,'🔥','지방 연소 증가','인슐린이 충분히 내려가 지방을 에너지로 쓰는 비중이 뚜렷하게 늘기 시작해요.',3],
+  [16,24,'🔥','지방 의존 확대','지방 사용이 더 늘고 케톤이 조금씩 만들어져요. 배고픔이 커질 수 있어요.',4],
+  [24,999,'⚠️','장시간 공복','간 글리코겐이 대부분 소진되고 케톤이 늘어요. 근손실·폭식 위험이 있어 이 계획에선 권하지 않아요.',5]];
+let fastLast=null;try{fastLast=localStorage.getItem(FKEY)}catch(e){}
+const pad=n=>String(n).padStart(2,'0');
+const toLocal=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+function renderFast(){
+  const h=fastLast?(Date.now()-new Date(fastLast).getTime())/36e5:null,ok=h!==null&&isFinite(h)&&h>=0;
+  const cur=ok?FST.findIndex(x=>h>=x[0]&&h<x[1]):-1;
+  $('fast').innerHTML=FST.map(([a,z,e,t,d,l],i)=>`<div class="fs${i===cur?' cur':''}"><span class="fe em" style="margin:0">${e}</span><span><b>${t}</b><p>${d}</p><span class="flv" aria-label="지방 연소 정도 ${l}/5">${[1,2,3,4,5].map(n=>`<i class="${n<=l?'on':''}"></i>`).join('')}</span></span><span class="h">${z>99?a+'h~':a+'~'+z+'h'}</span></div>`).join('');
+  const m=$('fmark');
+  if(ok){const hh=Math.floor(h),mm=Math.floor((h-hh)*60);m.hidden=false;m.style.left=Math.min(100,h/24*100)+'%';
+    $('fastNow').innerHTML=`<div class="fnow"><i class="em">⏳</i>공복 <b>${hh}시간 ${mm}분</b>째 · 지금은 <b style="font-size:16px">${FST[cur][3]}</b> 단계${h>=16&&h<24?' · 다음 식사는 단백질부터 천천히 드세요':''}</div>`}
+  else{m.hidden=true;$('fastNow').innerHTML=`<div class="fnow" style="background:var(--bg);color:var(--dim)">마지막 식사 시각을 넣거나 '방금 먹었어요'를 누르면 지금 몇 시간째 공복인지 보여 드려요.</div>`}
+}
+$('lastMeal').addEventListener('change',()=>{const v=$('lastMeal').value;fastLast=v?new Date(v).toISOString():null;try{v?localStorage.setItem(FKEY,fastLast):localStorage.removeItem(FKEY)}catch(e){}renderFast()});
+$('ateNow').addEventListener('click',()=>{const d=new Date();fastLast=d.toISOString();$('lastMeal').value=toLocal(d);try{localStorage.setItem(FKEY,fastLast)}catch(e){}renderFast()});
+if(fastLast){try{$('lastMeal').value=toLocal(new Date(fastLast))}catch(e){}}
+setInterval(renderFast,60000);
+
+function render(){renderFast();renderSum();draw();renderCal();renderList();$('bkInfo').textContent=`저장된 기록 ${Object.keys(R).length}개`}
+$('date').value=todayS();fill(todayS());render();
+if(!storeOK)msg('이 브라우저에서 저장 공간을 쓸 수 없어 기록이 저장되지 않아요. 개인정보 보호 브라우징을 끄고 다시 열어 주세요.','err');
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('kg').value&&$('date').value!==todayS()&&!R[$('date').value]){$('date').value=todayS();fill(todayS())}render()});
+}
+</script>
+</body>
+</html>
