@@ -273,7 +273,7 @@ $('save').addEventListener('click',async()=>{
   if(!sheetOn())return msg(`${md} 기록을 저장했어요 ✓`,'ok');
   msg(`${md} 기록을 저장했어요 · ☁️ 시트에 올리는 중…`);
   queue({op:'save',date:d,...R[d]});
-  msg((await sync())?`${md} 기록을 시트에 저장했어요 ✓`:`${md} 기록을 이 기기에는 저장했어요. 시트 저장은 실패했어요: ${syncErr} 연결되면 자동으로 다시 올려요.`,lastOK?'ok':'err')});
+  msg((await sync())?(syncWarn.length?`${md} 기록은 이 기기에 저장했어요. 그런데 시트 응답에 이 기록이 없어요. 시트 설정을 확인해 주세요.`:`${md} 기록을 시트에 저장했어요 ✓`):`${md} 기록을 이 기기에는 저장했어요. 시트 저장은 실패했어요: ${syncErr} 연결되면 자동으로 다시 올려요.`,lastOK&&!syncWarn.length?'ok':'err')});
 $('del').addEventListener('click',async()=>{
   const d=$('date').value,b=$('del');if(!R[d])return msg('이 날짜에는 저장된 기록이 없어요.','err');
   if(!b.dataset.arm){b.dataset.arm='1';b.textContent='한 번 더 누르면 삭제';b.classList.add('arm');armT=setTimeout(disarm,3500);return}
@@ -289,7 +289,7 @@ function edit(s){$('date').value=s;fill(s);msg(`${s.slice(5).replace('-','/')} �
 const CKEY='wedding-weight-sheet',PKEY='wedding-weight-pending';
 const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let cfg=ld(CKEY,{url:'',key:''}),pending=ld(PKEY,[]),busy=false,lastOK=true,syncErr='',lastSync=ld('wedding-weight-lastsync',null),chain=Promise.resolve(true);
+let cfg=ld(CKEY,{url:'',key:''}),pending=ld(PKEY,[]),busy=false,lastOK=true,syncErr='',syncWarn=[],lastSync=ld('wedding-weight-lastsync',null),chain=Promise.resolve(true);
 if(!Array.isArray(pending))pending=[];
 const sheetOn=()=>!!(cfg&&cfg.url&&cfg.key);
 function queue(op){pending.push(op);sv(PKEY,pending);setSync()}
@@ -297,17 +297,26 @@ function applyOp(o){if(o.op==='save'){const c=clean({[o.date]:o});if(c[o.date])R
 function errText(e){const m=e&&e.message;
   return m==='auth'?'비밀번호가 시트 코드(PASSCODE)와 달라요.':m==='no_passcode'?'시트 코드 맨 위 PASSCODE를 아직 바꾸지 않았어요.':m==='busy'?'시트가 다른 기기 작업을 처리 중이에요. 잠시 후 다시 시도해요.'
   :m==='bad_response'?'시트 주소가 맞지 않거나, 웹 앱 액세스 권한이 "모든 사용자"가 아니에요.':m==='timeout'?'시트 응답이 너무 늦어요. 잠시 후 다시 시도해요.':!navigator.onLine?'인터넷에 연결되어 있지 않아요.':'시트에 연결하지 못했어요. 웹 앱 주소(/exec)와 배포 설정을 확인해 주세요.'}
+function normSrv(o){const out={};if(!o||typeof o!=='object')return out;
+  const lt=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const tf=x=>x===true||x===1||/^(true|1|y|yes|o|✓|✔)$/i.test(String(x).trim());
+  for(const k0 of Object.keys(o)){let k=String(k0).trim();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(k)){const d=new Date(k);if(isNaN(d))continue;k=lt(d)}
+    const v=o[k0]||{};let kg=v.kg;if(typeof kg==='string')kg=kg.trim()===''?null:Number(kg.replace(',','.'));
+    out[k]={kg:typeof kg==='number'&&isFinite(kg)?kg:null,meal:(v.meal==='외식'||tf(v.meal))?'외식':'',work:tf(v.work)||v.work==='운동'}}
+  return out}
 async function call(url,key,ops){
   const ac=new AbortController(),t=setTimeout(()=>ac.abort(),20000);
   let r;try{r=await fetch(url,{method:'POST',body:JSON.stringify({key,action:'sync',ops}),signal:ac.signal})}catch(e){throw new Error(e.name==='AbortError'?'timeout':'network')}finally{clearTimeout(t)}
   let j;try{j=await r.json()}catch(e){throw new Error('bad_response')}
-  if(!j||!j.ok)throw new Error((j&&j.error)||'bad_response');return clean(j.records||{})}
+  if(!j||!j.ok)throw new Error((j&&j.error)||'bad_response');return clean(normSrv(j.records||{}))}
 async function doSync(){
   if(!sheetOn()){setSync();return true}
   busy=true;setSync();const sending=pending.slice();
   try{const srv=await call(cfg.url,cfg.key,sending);
     pending=pending.slice(sending.length);sv(PKEY,pending);
-    R=srv;pending.forEach(applyOp);persist();
+    syncWarn=sending.filter(o=>o.op==='save'&&clean({[o.date]:o})[o.date]&&!srv[o.date]).map(o=>o.date);
+    R=srv;sending.forEach(applyOp);pending.forEach(applyOp);persist();
     lastSync=new Date().toISOString();sv('wedding-weight-lastsync',lastSync);lastOK=true;syncErr='';busy=false;render();return true}
   catch(e){lastOK=false;syncErr=errText(e);return false}
   finally{busy=false;setSync()}}
@@ -319,6 +328,7 @@ function setSync(){
   else if(busy){bt='⏳ 동기화 중…';bc='';it='⏳ 구글 시트와 동기화하는 중이에요…';ic=''}
   else if(!lastOK){bt=`⚠️ 동기화 실패${n?` · ${n}개 대기`:''}`;bc='err';it=`⚠️ 동기화 실패: ${syncErr}${n?` 시트에 올리지 못한 변경 ${n}개는 이 기기에 보관 중이고, 연결되면 자동으로 올려요.`:''}`;ic='err'}
   else{bt=n?`⏳ ${n}개 올리기 대기`:`☁️ 동기화됨${lastSync?' '+hhmm(lastSync):''}`;bc=n?'':'ok';it=`☁️ 구글 시트에 연결돼 있어요. 마지막 동기화 ${lastSync?new Date(lastSync).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'—'}`;ic='ok'}
+  if(sheetOn()&&lastOK&&!busy&&syncWarn.length){bt='⚠️ 시트에 기록이 안 보여요';bc='err';it='⚠️ 시트에 보낸 기록('+syncWarn.map(d=>d.slice(5).replace('-','/')).join(', ')+')이 시트 응답에 없어요. 이 기기에는 남아 있어요. 시트 코드와 시트의 날짜·체중 칸 형식을 확인해 주세요.';ic='err'}
   if(b){b.textContent=bt;b.className='sbadge '+bc}if(i){i.textContent=it;i.className='sinfo '+ic}
   const f=$('bkFoot');if(f)f.textContent=sheetOn()?'기록은 구글 시트에 저장되고, 이 기기에도 사본이 남아 있어요. 백업 파일은 추가 안전장치로 가끔 저장해 두세요.':'기록은 이 기기의 이 앱 안에만 저장돼요. 앱을 지우거나 사파리 데이터를 지우면 함께 사라지니, 구글 시트에 연결하거나 가끔 백업 파일을 저장해 두세요.';
 }
