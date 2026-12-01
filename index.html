@@ -12,13 +12,13 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{color-scheme:light;--bg:#f8fafa;--card:#fff;--line:#e6eded;--ink:#142424;--dim:#5d7171;--teal:#0f8a80;--orange:#e8741c;--purple:#7c3aed;--pink:#e5487a;--shade:#e9eff4;--tint:#e3f4f2;--err:#c2410c}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
-.num{font-family:"Space Grotesk","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;overflow-x:clip;-webkit-text-size-adjust:100%}
+.num{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .wrap{max-width:1100px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 h1{font-size:clamp(30px,6vw,40px);line-height:1.05;margin:0;font-weight:800}
@@ -60,7 +60,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .warn{margin-top:10px;background:#fff1e0;border-radius:12px;padding:10px 12px;font-size:14px;color:#9a4a10}
 .bmi{margin-top:14px;background:#fff;border:1px solid #dcebe8;border-radius:14px;padding:12px}
 .bmi .top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.bmi .bv{font-family:"Space Grotesk",sans-serif;font-size:26px;font-weight:700}
+.bmi .bv{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.02em;font-size:26px;font-weight:700}
 .bmi .bc{font-size:13px;font-weight:700;color:#fff;border-radius:999px;padding:2px 9px}
 .bmi{container-type:inline-size}
 .bmi .top{row-gap:2px}.bmi .top .sub{flex:1 1 auto;min-width:9em}
@@ -74,22 +74,22 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 @supports not (container-type:inline-size){@media(max-width:420px){.tk{display:none}.bwrap{padding-top:8px}}}
 .tk{position:absolute;top:0;transform:translateX(-50%);font-size:11px;color:var(--dim);white-space:nowrap}
 .tk::after{content:"";display:block;width:1px;height:6px;background:var(--dim);margin:1px 0 0 2px}.tk.r::after{margin:1px 2px 0 auto}
-.bl{position:relative;height:18px;margin-top:6px;font-size:11px;color:var(--dim);font-family:"Space Grotesk",sans-serif}.bl span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.bl{position:relative;height:18px;margin-top:6px;font-size:11px;color:var(--dim);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.02em}.bl span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .love{display:block;margin-top:6px;font-size:13px;color:var(--pink);font-weight:500}
-.love b{font-size:15px;color:var(--pink);display:inline;font-family:"Space Grotesk","Noto Sans KR",sans-serif}
+.love b{font-size:15px;color:var(--pink);display:inline;font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.02em}
 .love small{color:var(--dim);font-weight:400}
 .fast{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:4px}
 .fs{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
 .fs .fe{font-size:24px;text-align:center}
 .fs b{font-size:15px}.fs p{margin:0;font-size:13.5px;color:var(--dim)}
-.fs .h{font-family:"Space Grotesk",sans-serif;font-size:13px;color:var(--dim);white-space:nowrap;text-align:right}
+.fs .h{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.02em;font-size:13px;color:var(--dim);white-space:nowrap;text-align:right}
 .flv{display:flex;gap:2px;margin-top:4px}.flv i{width:16px;height:5px;border-radius:3px;background:var(--line)}.flv i.on{background:linear-gradient(90deg,#f5a524,#e8452c)}
 .fs.cur{border-color:var(--orange);background:#fff7ee;box-shadow:0 0 0 2px #ffd9b3}
 .ftimer{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
 .ftimer>div{flex:1 1 200px}
 input[type=datetime-local]{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:0 12px}
 .fnow{font-size:15px;margin-bottom:10px;padding:10px 12px;border-radius:12px;background:#fff7ee;color:#8a4a12}
-.fnow b{font-family:"Space Grotesk",sans-serif;font-size:20px}
+.fnow b{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.02em;font-size:20px}
 .ftrack{position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,#dfe7ea 0 16.6%,#ffe2b8 16.6% 50%,#ffc48a 50% 66.6%,#ff9a5c 66.6% 100%);margin:6px 0 2px}
 .ftrack i{position:absolute;top:-4px;width:4px;height:20px;border-radius:2px;background:var(--ink);transform:translateX(-50%);box-shadow:0 0 0 2px #fff}
 .fl2{position:relative;height:16px;font-size:11px;color:var(--dim)}.fl2 span{position:absolute;transform:translateX(-50%)}
@@ -102,7 +102,7 @@ input[type=datetime-local]{width:100%;height:48px;border:1px solid var(--line);b
 .fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--dim);margin-top:8px}
 .lg i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
-svg text{font-family:"Space Grotesk","Noto Sans KR",sans-serif;font-size:12px;fill:var(--dim)}
+svg text{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.02em;font-size:12px;fill:var(--dim)}
 .gl{stroke:var(--line);stroke-width:1}
 .c-tg{stroke:var(--orange);stroke-width:2;stroke-dasharray:6 5;fill:none}
 .c-ch{stroke:var(--orange);stroke-width:1.2;stroke-dasharray:3 4;fill:none;opacity:.85}
@@ -115,12 +115,12 @@ svg text{font-family:"Space Grotesk","Noto Sans KR",sans-serif;font-size:12px;fi
 .t-gap{font-weight:700;font-size:13px!important}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .chip{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
-.chip b{font-family:"Space Grotesk",sans-serif}
+.chip b{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.02em}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .cal .h{text-align:center;font-size:12px;color:var(--dim)}
 .day{position:relative;aspect-ratio:1/1.05;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;line-height:1.15}
 .day .dn{font-size:11px;color:var(--dim);position:absolute;top:3px;left:5px}
-.day .kg{font-family:"Space Grotesk",sans-serif;font-size:12px;margin-top:8px}
+.day .kg{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.02em;font-size:12px;margin-top:8px}
 .day.wt{background:var(--tint)}
 .day.wk{background:var(--teal);border-color:var(--teal);color:#fff}.day.wk .dn{color:#ffffffcc}
 .day .ck{width:14px;height:14px;margin-top:6px}
@@ -131,8 +131,8 @@ svg text{font-family:"Space Grotesk","Noto Sans KR",sans-serif;font-size:12px;fi
 .list li button{width:100%;display:grid;grid-template-columns:76px 64px minmax(0,1fr) 60px;gap:8px;align-items:center;padding:10px 4px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;font-size:15px;min-height:48px}
 .list li:first-child button{border-top:0}
 .list .d{font-size:14px}.list .d small{color:var(--dim)}
-.list .w{font-family:"Space Grotesk",sans-serif;font-weight:700;text-align:right}
-.list .df{font-family:"Space Grotesk",sans-serif;text-align:right;font-size:14px}
+.list .w{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.02em;font-weight:700;text-align:right}
+.list .df{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.02em;text-align:right;font-size:14px}
 .pl{font-size:12px;padding:2px 7px;border-radius:999px;color:#fff;margin-right:4px;white-space:nowrap}
 .pl.w{background:var(--teal)}.pl.m{background:var(--orange)}
 .up{color:var(--orange)}.dn2{color:var(--teal)}
